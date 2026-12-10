@@ -1,0 +1,58 @@
+import { mkdir, readFile, writeFile } from "fs/promises";
+import path from "path";
+import { NextResponse } from "next/server";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const DATA_DIR = path.join(process.cwd(), "data");
+const DATA_FILE = path.join(DATA_DIR, "waitlist.json");
+
+type WaitlistEntry = {
+  email: string;
+  createdAt: string;
+};
+
+async function readWaitlist(): Promise<WaitlistEntry[]> {
+  try {
+    const raw = await readFile(DATA_FILE, "utf8");
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? (parsed as WaitlistEntry[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function POST(request: Request) {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
+  }
+
+  const email =
+    typeof body === "object" &&
+    body !== null &&
+    "email" in body &&
+    typeof (body as { email: unknown }).email === "string"
+      ? (body as { email: string }).email.trim().toLowerCase()
+      : "";
+
+  if (!email || !EMAIL_RE.test(email)) {
+    return NextResponse.json(
+      { ok: false, error: "Please enter a valid email address." },
+      { status: 400 },
+    );
+  }
+
+  // TODO: Connect to the email provider that sends the welcome email.
+  const existing = await readWaitlist();
+  const alreadyJoined = existing.some((entry) => entry.email === email);
+
+  if (!alreadyJoined) {
+    await mkdir(DATA_DIR, { recursive: true });
+    existing.push({ email, createdAt: new Date().toISOString() });
+    await writeFile(DATA_FILE, JSON.stringify(existing, null, 2), "utf8");
+  }
+
+  return NextResponse.json({ ok: true });
+}
