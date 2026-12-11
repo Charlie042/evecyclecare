@@ -51,6 +51,13 @@ export function publicWelcomeEmailError(detail: string): {
       error: "Email service API key is not configured on the server.",
     };
   }
+  if (detail.includes("ZOHO_CPAAS_FROM_EMAIL")) {
+    return {
+      code: "missing_from_email",
+      error:
+        "Sender email is not configured on the server. Set ZOHO_CPAAS_FROM_EMAIL to Eve <contact@evecyclecare.com>.",
+    };
+  }
   if (detail.includes("SM_111") || /Sender address not verified/i.test(detail)) {
     return {
       code: "sender_unverified",
@@ -86,8 +93,7 @@ export function publicWelcomeEmailError(detail: string): {
 
 export async function sendWelcomeEmail(to: string) {
   const apiKey = requiredEnv("ZOHO_CPAAS_API_KEY");
-  const fromRaw =
-    requiredEnv("ZOHO_CPAAS_FROM_EMAIL") ?? "Eve <noreply@example.com>";
+  const fromRaw = requiredEnv("ZOHO_CPAAS_FROM_EMAIL");
   const apiUrl = requiredEnv("ZOHO_CPAAS_API_URL") ?? "cpaas.zoho.com/";
   // Server-only — do not use NEXT_PUBLIC_* (that exposes the value to the browser).
   const siteUrl = requiredEnv("SITE_URL") ?? "https://www.evecyclecare.com";
@@ -95,6 +101,12 @@ export async function sendWelcomeEmail(to: string) {
 
   if (!communityUrl) {
     throw new Error("COMMUNITY_JOIN_URL is not set.");
+  }
+
+  if (!fromRaw) {
+    throw new Error(
+      "ZOHO_CPAAS_FROM_EMAIL is not set. Use a verified sender like Eve <contact@evecyclecare.com>.",
+    );
   }
 
   const payload = {
