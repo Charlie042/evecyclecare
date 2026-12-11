@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
 import { NextResponse } from "next/server";
+import { sendWelcomeEmail } from "@/lib/send-welcome-email";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -44,7 +45,6 @@ export async function POST(request: Request) {
     );
   }
 
-  // TODO: Connect to the email provider that sends the welcome email.
   const existing = await readWaitlist();
   const alreadyJoined = existing.some((entry) => entry.email === email);
 
@@ -52,6 +52,15 @@ export async function POST(request: Request) {
     await mkdir(DATA_DIR, { recursive: true });
     existing.push({ email, createdAt: new Date().toISOString() });
     await writeFile(DATA_FILE, JSON.stringify(existing, null, 2), "utf8");
+  }
+
+  try {
+    await sendWelcomeEmail(email);
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Could not send the welcome email.";
+    console.error("[waitlist] welcome email failed:", message);
+    return NextResponse.json({ ok: false, error: message }, { status: 500 });
   }
 
   return NextResponse.json({ ok: true });
