@@ -1,7 +1,10 @@
 import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
 import { NextResponse } from "next/server";
-import { sendWelcomeEmail } from "@/lib/send-welcome-email";
+import {
+  publicWelcomeEmailError,
+  sendWelcomeEmail,
+} from "@/lib/send-welcome-email";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -46,7 +49,7 @@ export async function POST(request: Request) {
       body = await request.json();
     } catch {
       return NextResponse.json(
-        { ok: false, error: "Invalid request." },
+        { ok: false, error: "Invalid request.", code: "invalid_json" },
         { status: 400 },
       );
     }
@@ -61,7 +64,11 @@ export async function POST(request: Request) {
 
     if (!email || !EMAIL_RE.test(email)) {
       return NextResponse.json(
-        { ok: false, error: "Please enter a valid email address." },
+        {
+          ok: false,
+          error: "Please enter a valid email address.",
+          code: "invalid_email",
+        },
         { status: 400 },
       );
     }
@@ -71,24 +78,22 @@ export async function POST(request: Request) {
     try {
       await sendWelcomeEmail(email);
     } catch (err) {
-      const message =
+      const detail =
         err instanceof Error ? err.message : "Could not send the welcome email.";
-      console.error("[waitlist] welcome email failed:", message);
-      return NextResponse.json(
-        {
-          ok: false,
-          error:
-            "We couldn't send the welcome email just now. Please try again in a moment.",
-        },
-        { status: 500 },
-      );
+      console.error("[waitlist] welcome email failed:", detail);
+      const { error, code } = publicWelcomeEmailError(detail);
+      return NextResponse.json({ ok: false, error, code }, { status: 500 });
     }
 
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("[waitlist] unexpected error:", err);
     return NextResponse.json(
-      { ok: false, error: "Something went wrong. Please try again." },
+      {
+        ok: false,
+        error: "Something went wrong. Please try again.",
+        code: "unexpected",
+      },
       { status: 500 },
     );
   }
