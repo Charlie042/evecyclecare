@@ -22,54 +22,74 @@ async function readWaitlist(): Promise<WaitlistEntry[]> {
   }
 }
 
-export async function POST(request: Request) {
-  let body: unknown;
+/** Best-effort local save. On Vercel the filesystem is read-only, so this may no-op. */
+async function saveWaitlistEmail(email: string): Promise<void> {
   try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
-  }
+    const existing = await readWaitlist();
+    if (existing.some((entry) => entry.email === email)) return;
 
-  const email =
-    typeof body === "object" &&
-    body !== null &&
-    "email" in body &&
-    typeof (body as { email: unknown }).email === "string"
-      ? (body as { email: string }).email.trim().toLowerCase()
-      : "";
-
-  if (!email || !EMAIL_RE.test(email)) {
-    return NextResponse.json(
-      { ok: false, error: "Please enter a valid email address." },
-      { status: 400 },
+    existing.push({ email, createdAt: new Date().toISOString() });
+    await mkdir(DATA_DIR, { recursive: true });
+    await writeFile(DATA_FILE, JSON.stringify(existing, null, 2), "utf8");
+  } catch (err) {
+    console.warn(
+      "[waitlist] Could not persist to data/waitlist.json (expected on Vercel):",
+      err instanceof Error ? err.message : err,
     );
   }
+}
 
-  const existing = await readWaitlist();
-  const alreadyJoined = existing.some((entry) => entry.email === email);
-
-  if (!alreadyJoined) {
-    await mkdir(DATA_DIR, { recursive: true });
-    existing.push({ email, createdAt: new Date().toISOString() });
-    await writeFile(DATA_FILE, JSON.stringify(existing, null, 2), "utf8");
-  }
-
+export async function POST(request: Request) {
   try {
-    await sendWelcomeEmail(email);
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        { ok: false, error: "Invalid request." },
+        { status: 400 },
+      );
+    }
+
+    const email =
+      typeof body === "object" &&
+      body !== null &&
+      "email" in body &&
+      typeof (body as { email: unknown }).email === "string"
+        ? (body as { email: string }).email.trim().toLowerCase()
+        : "";
+
+    if (!email || !EMAIL_RE.test(email)) {
+      return NextResponse.json(
+        { ok: false, error: "Please enter a valid email address." },
+        { status: 400 },
+      );
+    }
+
+    await saveWaitlistEmail(email);
+
+    try {
+      await sendWelcomeEmail(email);
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Could not send the welcome email.";
+      console.error("[waitlist] welcome email failed:", message);
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "We couldn't send the welcome email just now. Please try again in a moment.",
+        },
+        { status: 500 },
+      );
+    }
+
+    return NextResponse.json({ ok: true });
   } catch (err) {
-    const message =
-      err instanceof Error ? err.message : "Could not send the welcome email.";
-    console.error("[waitlist] welcome email failed:", message);
-    // Keep signup saved; show a short message (full Zoho detail stays in logs).
+    console.error("[waitlist] unexpected error:", err);
     return NextResponse.json(
-      {
-        ok: false,
-        error:
-          "We saved your email, but the welcome note could not be sent. Please try again in a moment.",
-      },
+      { ok: false, error: "Something went wrong. Please try again." },
       { status: 500 },
     );
   }
-
-  return NextResponse.json({ ok: true });
 }
