@@ -60,7 +60,15 @@ export async function POST(request: Request) {
     const message =
       err instanceof Error ? err.message : "Could not send the welcome email.";
     console.error("[waitlist] welcome email failed:", message);
-    return NextResponse.json({ ok: false, error: message }, { status: 500 });
+    // Keep signup saved; show a short message (full Zoho detail stays in logs).
+    return NextResponse.json(
+      {
+        ok: false,
+        error:
+          "We saved your email, but the welcome note could not be sent. Please try again in a moment.",
+      },
+      { status: 500 },
+    );
   }
 
   return NextResponse.json({ ok: true });

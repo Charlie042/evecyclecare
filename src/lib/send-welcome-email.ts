@@ -39,8 +39,8 @@ export async function sendWelcomeEmail(to: string) {
   const fromRaw =
     requiredEnv("ZOHO_CPAAS_FROM_EMAIL") ?? "Eve <noreply@example.com>";
   const apiUrl = requiredEnv("ZOHO_CPAAS_API_URL") ?? "cpaas.zoho.com/";
-  const siteUrl =
-    requiredEnv("SITE_URL") ?? "http://localhost:3001";
+  // Server-only — do not use NEXT_PUBLIC_* (that exposes the value to the browser).
+  const siteUrl = requiredEnv("SITE_URL") ?? "http://localhost:3001";
   const communityUrl = requiredEnv("COMMUNITY_JOIN_URL");
 
   if (!communityUrl) {
