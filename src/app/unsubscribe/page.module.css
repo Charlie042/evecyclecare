@@ -1,0 +1,46 @@
+.page {
+  min-height: 100dvh;
+  background: #f6efe7;
+  color: #150d0b;
+  font-family: var(--font-mori), system-ui, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+}
+
+.card {
+  width: min(480px, 100%);
+  background: #fff;
+  border-radius: 12px;
+  padding: 32px 28px;
+  box-shadow:
+    0 2px 6px rgba(29, 18, 16, 0.06),
+    0 18px 40px rgba(29, 18, 16, 0.08);
+}
+
+.title {
+  margin: 0 0 12px;
+  font-family: var(--font-berliana), serif;
+  font-size: 36px;
+  line-height: 1.1;
+  color: #ec531b;
+}
+
+.copy {
+  margin: 0 0 20px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #4a3a33;
+}
+
+.home {
+  color: #8b0002;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.home:hover {
+  color: #ec531b;
+}

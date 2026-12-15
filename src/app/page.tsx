@@ -1,5 +1,8 @@
 import Image from "next/image";
+import Link from "next/link";
+import { Suspense } from "react";
 import WaitlistForm from "@/components/WaitlistForm";
+import WaitlistSection from "@/components/WaitlistSection";
 import styles from "./page.module.css";
 
 /** Easy tweaks — mirrored as CSS custom properties on `.page`. */
@@ -93,10 +96,12 @@ export default function Home() {
           <div className={styles.divider} aria-hidden="true" />
 
           <p className={styles.ctaCopy}>
-            Join our community for launch updates and be among the first to try
+            Join our waitlist for launch updates and be among the first to try
             the cream.
           </p>
-          <WaitlistForm />
+          <Suspense fallback={<WaitlistForm initialCount={0} />}>
+            <WaitlistSection />
+          </Suspense>
         </div>
 
         <div className={styles.scene}>
@@ -140,6 +145,10 @@ export default function Home() {
       <footer className={styles.footer}>
         <span>
           In accordance with ISO 45010:2026 · SDG 3, 5, 8 and 10
+          {" · "}
+          <Link href="/privacy" className={styles.footerLink}>
+            Privacy
+          </Link>
         </span>
         <span className={styles.footerBrand}>
           © 2026 Eve{" "}

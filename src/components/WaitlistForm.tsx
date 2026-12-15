@@ -1,12 +1,20 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { FormEvent, useEffect, useId, useRef, useState } from "react";
 import styles from "./WaitlistForm.module.css";
 
-export default function WaitlistForm() {
+type Props = {
+  initialCount?: number;
+};
+
+export default function WaitlistForm({ initialCount = 0 }: Props) {
   const inputId = useId();
+  const consentId = useId();
   const [email, setEmail] = useState("");
+  const [consented, setConsented] = useState(false);
+  const [count, setCount] = useState(initialCount);
   const [error, setError] = useState<string | null>(null);
   const [showToast, setShowToast] = useState(false);
   const [toastEmail, setToastEmail] = useState("");
@@ -30,18 +38,28 @@ export default function WaitlistForm() {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+
+    if (!consented) {
+      setError("Please agree to receive Eve waitlist updates to continue.");
+      return;
+    }
+
     setPending(true);
 
     try {
       const res = await fetch("/api/waitlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, consented: true }),
       });
 
       const data = (await res.json().catch(() => null)) as
-        | { ok?: boolean; error?: string }
+        | { ok?: boolean; error?: string; count?: number }
         | null;
+
+      if (typeof data?.count === "number") {
+        setCount(data.count);
+      }
 
       if (!res.ok || !data?.ok) {
         setError(data?.error ?? "Something went wrong. Please try again.");
@@ -52,6 +70,7 @@ export default function WaitlistForm() {
       setToastEmail(trimmed);
       setShowToast(true);
       setEmail("");
+      setConsented(false);
 
       if (timerRef.current) clearTimeout(timerRef.current);
       timerRef.current = setTimeout(() => {
@@ -65,8 +84,17 @@ export default function WaitlistForm() {
     }
   }
 
+  const countLabel =
+    count === 1
+      ? "1 woman has joined the waitlist"
+      : `${count.toLocaleString()} women have joined the waitlist`;
+
   return (
     <>
+      <p className={styles.count} aria-live="polite">
+        {countLabel}
+      </p>
+
       <form className={styles.form} onSubmit={onSubmit} noValidate={false}>
         <label className={styles.srOnly} htmlFor={inputId}>
           Email address
@@ -84,17 +112,32 @@ export default function WaitlistForm() {
           disabled={pending}
         />
         <button className={styles.submit} type="submit" disabled={pending}>
-          Join community
+          Join waitlist
         </button>
+
+        <label className={styles.consent} htmlFor={consentId}>
+          <input
+            id={consentId}
+            className={styles.consentInput}
+            type="checkbox"
+            checked={consented}
+            onChange={(e) => setConsented(e.target.checked)}
+            disabled={pending}
+          />
+          <span>
+            Email me launch updates and offers from Eve. Read our{" "}
+            <Link href="/privacy" className={styles.privacyLink}>
+              Privacy Policy
+            </Link>
+            .
+          </span>
+        </label>
+
         {error ? <p className={styles.error}>{error}</p> : null}
       </form>
 
       {showToast ? (
-        <div
-          role="status"
-          aria-live="polite"
-          className={styles.toast}
-        >
+        <div role="status" aria-live="polite" className={styles.toast}>
           <Image
             src="/images/eve-heart-orange.png"
             alt=""
@@ -105,7 +148,7 @@ export default function WaitlistForm() {
           <div className={styles.toastBody}>
             <div className={styles.toastTitle}>You&apos;re in!</div>
             <div className={styles.toastCopy}>
-              Welcome to the Eve community. We&apos;ve sent a welcome note to{" "}
+              Welcome to the Eve waitlist. We&apos;ve sent a welcome note to{" "}
               <strong className={styles.toastEmail}>{toastEmail}</strong> with
               what comes next.
             </div>

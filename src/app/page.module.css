@@ -246,6 +246,16 @@
   color: #bfaea2;
 }
 
+.footerLink {
+  color: #bfaea2;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.footerLink:hover {
+  color: #ec531b;
+}
+
 .footerBrand {
   display: flex;
   align-items: center;

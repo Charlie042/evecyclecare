@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -40,8 +41,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# waitlist submissions (PII)
+# waitlist / subscriber submissions (PII)
 /data/waitlist.json
+/data/subscribers.json
 
 # local verification screenshots
 /screenshots

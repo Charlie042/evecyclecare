@@ -1,46 +1,15 @@
-import { mkdir, readFile, writeFile } from "fs/promises";
-import path from "path";
 import { NextResponse } from "next/server";
 import {
   publicWelcomeEmailError,
   sendWelcomeEmail,
 } from "@/lib/send-welcome-email";
+import {
+  countActiveSubscribers,
+  unsubscribeUrl,
+  upsertSubscriber,
+} from "@/lib/subscribers";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const DATA_DIR = path.join(process.cwd(), "data");
-const DATA_FILE = path.join(DATA_DIR, "waitlist.json");
-
-type WaitlistEntry = {
-  email: string;
-  createdAt: string;
-};
-
-async function readWaitlist(): Promise<WaitlistEntry[]> {
-  try {
-    const raw = await readFile(DATA_FILE, "utf8");
-    const parsed = JSON.parse(raw) as unknown;
-    return Array.isArray(parsed) ? (parsed as WaitlistEntry[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-/** Best-effort local save. On Vercel the filesystem is read-only, so this may no-op. */
-async function saveWaitlistEmail(email: string): Promise<void> {
-  try {
-    const existing = await readWaitlist();
-    if (existing.some((entry) => entry.email === email)) return;
-
-    existing.push({ email, createdAt: new Date().toISOString() });
-    await mkdir(DATA_DIR, { recursive: true });
-    await writeFile(DATA_FILE, JSON.stringify(existing, null, 2), "utf8");
-  } catch (err) {
-    console.warn(
-      "[waitlist] Could not persist to data/waitlist.json (expected on Vercel):",
-      err instanceof Error ? err.message : err,
-    );
-  }
-}
 
 export async function POST(request: Request) {
   try {
@@ -62,6 +31,12 @@ export async function POST(request: Request) {
         ? (body as { email: string }).email.trim().toLowerCase()
         : "";
 
+    const consented =
+      typeof body === "object" &&
+      body !== null &&
+      "consented" in body &&
+      (body as { consented: unknown }).consented === true;
+
     if (!email || !EMAIL_RE.test(email)) {
       return NextResponse.json(
         {
@@ -73,19 +48,55 @@ export async function POST(request: Request) {
       );
     }
 
-    await saveWaitlistEmail(email);
+    if (!consented) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: "Please agree to receive Eve waitlist updates to continue.",
+          code: "consent_required",
+        },
+        { status: 400 },
+      );
+    }
+
+    let unsubToken: string;
+    try {
+      const { subscriber } = await upsertSubscriber(email);
+      unsubToken = subscriber.unsubToken;
+    } catch (err) {
+      console.error("[waitlist] subscriber save failed:", err);
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "We couldn't save your signup just now. Please try again in a moment.",
+          code: "db_error",
+        },
+        { status: 500 },
+      );
+    }
+
+    const siteUrl =
+      process.env.SITE_URL?.trim() || "https://www.evecyclecare.com";
+    const unsub = unsubscribeUrl(siteUrl, unsubToken);
 
     try {
-      await sendWelcomeEmail(email);
+      await sendWelcomeEmail(email, { unsubscribeUrl: unsub });
     } catch (err) {
       const detail =
         err instanceof Error ? err.message : "Could not send the welcome email.";
       console.error("[waitlist] welcome email failed:", detail);
       const { error, code } = publicWelcomeEmailError(detail);
-      return NextResponse.json({ ok: false, error, code }, { status: 500 });
+      // Signup is saved; still report email failure.
+      const count = await countActiveSubscribers();
+      return NextResponse.json(
+        { ok: false, error, code, count },
+        { status: 500 },
+      );
     }
 
-    return NextResponse.json({ ok: true });
+    const count = await countActiveSubscribers();
+    return NextResponse.json({ ok: true, count });
   } catch (err) {
     console.error("[waitlist] unexpected error:", err);
     return NextResponse.json(

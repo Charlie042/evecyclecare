@@ -1,9 +1,48 @@
+.count {
+  margin: 0 0 14px;
+  max-width: 480px;
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: #e2d6cb;
+}
+
 .form {
   width: 100%;
   max-width: 480px;
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+.consent {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #e2d6cb;
+  cursor: pointer;
+}
+
+.consentInput {
+  margin-top: 3px;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: #ec531b;
+}
+
+.privacyLink {
+  color: #eee4d9;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.privacyLink:hover {
+  color: #ec531b;
 }
 
 .srOnly {
@@ -147,6 +186,15 @@
 }
 
 @media (max-width: 920px) {
+  .count {
+    text-align: center;
+    max-width: none;
+  }
+
+  .consent {
+    text-align: left;
+  }
+
   .submit {
     flex: 1 1 100%;
   }

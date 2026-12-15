@@ -39,16 +39,16 @@ export function publicWelcomeEmailError(detail: string): {
   error: string;
   code: string;
 } {
-  if (detail.includes("COMMUNITY_JOIN_URL")) {
-    return {
-      code: "missing_community_url",
-      error: "Community join link is not configured on the server.",
-    };
-  }
   if (detail.includes("ZOHO_CPAAS_API_KEY")) {
     return {
       code: "missing_api_key",
       error: "Email service API key is not configured on the server.",
+    };
+  }
+  if (detail.includes("DATABASE_URL")) {
+    return {
+      code: "missing_database",
+      error: "Subscriber database is not configured on the server.",
     };
   }
   if (detail.includes("ZOHO_CPAAS_FROM_EMAIL")) {
@@ -91,17 +91,16 @@ export function publicWelcomeEmailError(detail: string): {
   };
 }
 
-export async function sendWelcomeEmail(to: string) {
+export async function sendWelcomeEmail(
+  to: string,
+  options?: { unsubscribeUrl?: string },
+) {
   const apiKey = requiredEnv("ZOHO_CPAAS_API_KEY");
   const fromRaw = requiredEnv("ZOHO_CPAAS_FROM_EMAIL");
   const apiUrl = requiredEnv("ZOHO_CPAAS_API_URL") ?? "cpaas.zoho.com/";
   // Server-only — do not use NEXT_PUBLIC_* (that exposes the value to the browser).
   const siteUrl = requiredEnv("SITE_URL") ?? "https://www.evecyclecare.com";
   const communityUrl = requiredEnv("COMMUNITY_JOIN_URL");
-
-  if (!communityUrl) {
-    throw new Error("COMMUNITY_JOIN_URL is not set.");
-  }
 
   if (!fromRaw) {
     throw new Error(
@@ -112,6 +111,7 @@ export async function sendWelcomeEmail(to: string) {
   const payload = {
     siteUrl,
     communityUrl,
+    unsubscribeUrl: options?.unsubscribeUrl ?? null,
   };
 
   if (!apiKey) {
@@ -120,7 +120,7 @@ export async function sendWelcomeEmail(to: string) {
     }
     console.warn(
       "[waitlist] ZOHO_CPAAS_API_KEY missing — welcome email skipped in development.",
-      { to, communityUrl },
+      { to },
     );
     return { skipped: true as const };
   }
