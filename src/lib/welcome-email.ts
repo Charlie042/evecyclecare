@@ -24,7 +24,7 @@ Our goal: To reduce reliance on pain medication for menstrual cramp relief by de
 Here's what being on our waitlist means for you:
 
 • First access: Be among the first to know when our cream launches.
-• 10% off: Enjoy an exclusive 10% discount at launch.
+• 15% off: Enjoy an exclusive 15% discount at launch.
 • Product updates: Follow our journey at Eve and stay updated on other products and innovations we're developing.
 • Exclusive offers: Receive other special and exclusive offers.
 
@@ -52,8 +52,8 @@ export function welcomeEmailHtml({
       body: "Be among the first to know when our cream launches.",
     },
     {
-      title: "10% off",
-      body: "Enjoy an exclusive 10% discount at launch.",
+      title: "15% off",
+      body: "Enjoy an exclusive 15% discount at launch.",
     },
     {
       title: "Product updates",

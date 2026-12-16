@@ -96,7 +96,7 @@ export default function Home() {
 
           <p className={styles.ctaCopy}>
             Join the waitlist for first access to the cream, plus{" "}
-            <span className={styles.ctaHighlight}>10% off at launch.</span>
+            <span className={styles.ctaHighlight}>15% off at launch.</span>
           </p>
           <WaitlistForm showCount={false} />
         </div>
