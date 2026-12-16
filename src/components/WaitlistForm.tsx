@@ -128,8 +128,7 @@ export default function WaitlistForm({ initialCount = 100, showCount = true }: P
             disabled={pending}
           />
           <span>
-            I agree to Eve using my email to send me product updates, launch
-            news and special offers. Read our{" "}
+            Email me launch updates and offers from Eve. Read our{" "}
             <Link href="/privacy" className={styles.privacyLink}>
               Privacy Policy
             </Link>
