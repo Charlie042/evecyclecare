@@ -1,8 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense } from "react";
 import WaitlistForm from "@/components/WaitlistForm";
-import WaitlistSection from "@/components/WaitlistSection";
 import styles from "./page.module.css";
 
 /** Easy tweaks — mirrored as CSS custom properties on `.page`. */
@@ -85,23 +83,22 @@ export default function Home() {
             height={30}
           />
           <h1 className={styles.headline}>
-            Ready for a better way to manage your{" "}
-            <span className={styles.headlineAccent}>menstrual cramps?</span>
+            Built for women who get menstrual cramps and want a{" "}
+            <span className={styles.headlineAccent}>pill-free option.</span>
           </h1>
           <p className={styles.lead}>
             We&apos;re building a topical menstrual cramp relief cream that helps
-            ease period cramps, so your cycle doesn&apos;t have to stop your day.
+            ease period cramps. Portable, Affordable, Easy to apply and a better
+            alternative.
           </p>
 
           <div className={styles.divider} aria-hidden="true" />
 
           <p className={styles.ctaCopy}>
-            Join our waitlist for launch updates and be among the first to try
-            the cream.
+            Join the waitlist for first access to the cream, plus{" "}
+            <span className={styles.ctaHighlight}>10% off at launch.</span>
           </p>
-          <Suspense fallback={<WaitlistForm initialCount={100} />}>
-            <WaitlistSection />
-          </Suspense>
+          <WaitlistForm showCount={false} />
         </div>
 
         <div className={styles.scene}>

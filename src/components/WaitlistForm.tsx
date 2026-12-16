@@ -7,9 +7,10 @@ import styles from "./WaitlistForm.module.css";
 
 type Props = {
   initialCount?: number;
+  showCount?: boolean;
 };
 
-export default function WaitlistForm({ initialCount = 100 }: Props) {
+export default function WaitlistForm({ initialCount = 100, showCount = true }: Props) {
   const inputId = useId();
   const consentId = useId();
   const [email, setEmail] = useState("");
@@ -91,9 +92,11 @@ export default function WaitlistForm({ initialCount = 100 }: Props) {
 
   return (
     <>
-      <p className={styles.count} aria-live="polite">
-        {countLabel}
-      </p>
+      {showCount ? (
+        <p className={styles.count} aria-live="polite">
+          {countLabel}
+        </p>
+      ) : null}
 
       <form className={styles.form} onSubmit={onSubmit} noValidate={false}>
         <label className={styles.srOnly} htmlFor={inputId}>
@@ -125,7 +128,8 @@ export default function WaitlistForm({ initialCount = 100 }: Props) {
             disabled={pending}
           />
           <span>
-            Email me launch updates and offers from Eve. Read our{" "}
+            I agree to Eve using my email to send me product updates, launch
+            news and special offers. Read our{" "}
             <Link href="/privacy" className={styles.privacyLink}>
               Privacy Policy
             </Link>

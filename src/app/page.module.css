@@ -161,11 +161,16 @@
 }
 
 .ctaCopy {
-  margin: 0 0 16px;
+  margin: 0 0 22px;
   max-width: 470px;
-  font-size: 15px;
+  font-size: 17px;
   line-height: 1.5;
   color: #e2d6cb;
+}
+
+.ctaHighlight {
+  font-weight: 700;
+  color: #f0a33a;
 }
 
 .scene {
