@@ -5,6 +5,7 @@ import {
 } from "@/lib/send-welcome-email";
 import {
   countActiveSubscribers,
+  remainingWaitlistSpots,
   unsubscribeUrl,
   upsertSubscriber,
 } from "@/lib/subscribers";
@@ -88,14 +89,14 @@ export async function POST(request: Request) {
       console.error("[waitlist] welcome email failed:", detail);
       const { error, code } = publicWelcomeEmailError(detail);
       // Signup is saved; still report email failure.
-      const count = await countActiveSubscribers();
+      const count = remainingWaitlistSpots(await countActiveSubscribers());
       return NextResponse.json(
         { ok: false, error, code, count },
         { status: 500 },
       );
     }
 
-    const count = await countActiveSubscribers();
+    const count = remainingWaitlistSpots(await countActiveSubscribers());
     return NextResponse.json({ ok: true, count });
   } catch (err) {
     console.error("[waitlist] unexpected error:", err);

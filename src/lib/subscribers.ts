@@ -4,6 +4,12 @@ import path from "path";
 import { neon } from "@neondatabase/serverless";
 
 export const CONSENT_VERSION = "waitlist-v1";
+export const WAITLIST_CAPACITY = 100;
+
+/** Spots left before the waitlist is full (counts down from WAITLIST_CAPACITY). */
+export function remainingWaitlistSpots(subscriberCount: number): number {
+  return Math.max(0, WAITLIST_CAPACITY - subscriberCount);
+}
 
 export type Subscriber = {
   email: string;

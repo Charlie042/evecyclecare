@@ -9,7 +9,7 @@ type Props = {
   initialCount?: number;
 };
 
-export default function WaitlistForm({ initialCount = 0 }: Props) {
+export default function WaitlistForm({ initialCount = 100 }: Props) {
   const inputId = useId();
   const consentId = useId();
   const [email, setEmail] = useState("");
@@ -86,8 +86,8 @@ export default function WaitlistForm({ initialCount = 0 }: Props) {
 
   const countLabel =
     count === 1
-      ? "1 woman has joined the waitlist"
-      : `${count.toLocaleString()} women have joined the waitlist`;
+      ? "1 spot left on the waitlist"
+      : `${count.toLocaleString()} spots left on the waitlist`;
 
   return (
     <>

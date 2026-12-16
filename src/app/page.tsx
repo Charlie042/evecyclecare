@@ -99,7 +99,7 @@ export default function Home() {
             Join our waitlist for launch updates and be among the first to try
             the cream.
           </p>
-          <Suspense fallback={<WaitlistForm initialCount={0} />}>
+          <Suspense fallback={<WaitlistForm initialCount={100} />}>
             <WaitlistSection />
           </Suspense>
         </div>

@@ -1,7 +1,10 @@
-import { countActiveSubscribers } from "@/lib/subscribers";
+import {
+  countActiveSubscribers,
+  remainingWaitlistSpots,
+} from "@/lib/subscribers";
 import WaitlistForm from "./WaitlistForm";
 
 export default async function WaitlistSection() {
-  const subscriberCount = await countActiveSubscribers();
-  return <WaitlistForm initialCount={subscriberCount} />;
+  const spotsLeft = remainingWaitlistSpots(await countActiveSubscribers());
+  return <WaitlistForm initialCount={spotsLeft} />;
 }

@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
-import { countActiveSubscribers } from "@/lib/subscribers";
+import {
+  countActiveSubscribers,
+  remainingWaitlistSpots,
+} from "@/lib/subscribers";
 
 export async function GET() {
-  const count = await countActiveSubscribers();
+  const count = remainingWaitlistSpots(await countActiveSubscribers());
   return NextResponse.json(
     { count },
     {
